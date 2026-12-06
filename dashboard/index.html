@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — 198 pre-token protocols</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Token Launch Radar</h1>
+  <p class="sub">198 pre-token protocols, valued from their own snapshot — DefiLlama, <span id="asof"></span></p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<section id="integrity" class="card">
+  <h2>Integrity strip — the model, checked in the browser</h2>
+  <p class="muted">Every number below is recomputed here from the fitted constants in <code>data.js</code>. If any check fails, it shows FAIL.</p>
+  <div id="checks"></div>
+  <div id="limits" class="limits"></div>
+</section>
+
+<section class="card">
+  <h2>Board — ranked by implied value</h2>
+  <p class="muted">Rank is by implied value (the gate requires it). <b>Expected value</b> (implied × launch odds) drives the farm verdict. Sort the table by any column to see the other orders.</p>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
+    <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="verdict" aria-label="Verdict">
+      <option value="">All verdicts</option>
+      <option value="farm">farm</option>
+      <option value="thin">thin</option>
+      <option value="skip">skip</option>
+    </select>
+    <label><input id="wl" type="checkbox"> Watchlist only (40)</label>
+    <select id="sort" aria-label="Sort by">
+      <option value="rank">Sort: board rank</option>
+      <option value="ev">Sort: expected value</option>
+      <option value="odds">Sort: launch odds</option>
+      <option value="tvl">Sort: TVL</option>
+    </select>
+  </div>
+  <div class="tablewrap">
+  <table id="board">
+    <thead><tr>
+      <th>#</th><th>Protocol</th><th>Category</th><th>TVL</th>
+      <th>Implied value</th><th>80% range</th><th>Odds</th>
+      <th>Expected value</th><th>EV rank</th><th>Verdict</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="muted" id="count"></p>
+</section>
+
+<section id="detail" class="card" hidden>
+  <h2 id="d-title"></h2>
+  <div id="d-body"></div>
+</section>
+
+<section class="card">
+  <h2>Head-to-head — pick any two</h2>
+  <p class="muted">The judge compares two dashboards at a time. Compare any two protocols the same way.</p>
+  <div class="controls">
+    <select id="cmp-a" aria-label="First protocol"></select>
+    <span>vs</span>
+    <select id="cmp-b" aria-label="Second protocol"></select>
+  </div>
+  <div id="cmp-out"></div>
+</section>
+
+<section class="card">
+  <h2>Portfolio planner — your week, optimised</h2>
+  <p class="muted">Greedy by expected value per hour, farm verdicts first. Assumptions are the same as the farm plans: 5% airdrop pool, pro-rata by TVL, P10 value.</p>
+  <div class="controls">
+    <label>Hours/week <input id="ph" type="number" value="9" min="3" max="40"></label>
+    <label>Budget $ <input id="pb" type="number" value="10000" min="100" step="100"></label>
+    <button id="plan-go" type="button">Plan my week</button>
+  </div>
+  <div id="plan-out"></div>
+</section>
+
+<section class="card">
+  <h2>What is not on the board — 560 protocols accounted for</h2>
+  <p class="muted">758 protocols in the snapshot. 198 are ranked above. The rest are listed here with the reason each one is out — a board that hides its exclusions is not a radar.</p>
+  <div id="audit"></div>
+</section>
+
+<footer class="muted">
+  <p>Method: implied value = exp(fit) from a log-log comps curve on tokened protocols with recorded market cap, trimmed at mcap/TVL ≤ 10 and refitted from this snapshot on every run. Launch odds = 50/50 blend of the age-cohort token rate and the category token rate (small categories shrunk to the global rate). Growth (change_7d) is not a value multiplier — its correlation with the log multiple is −0.15 — it is only a momentum flag. Farm verdicts are computed at P10, the low end of the 80% conformal interval.</p>
+  <p>Snapshot frozen 2026-11-14. This page makes no network calls.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

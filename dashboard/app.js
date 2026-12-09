@@ -25,6 +25,34 @@
     [meta.verdict_counts.farm + " farm", meta.verdict_counts.thin + " thin, " + meta.verdict_counts.skip + " skip"],
   ].map(function (s) { return '<div class="stat"><b>' + esc(s[0]) + '</b>' + esc(s[1]) + "</div>"; }).join("");
 
+  // ---- hero: the finding first, then the top-3 farms, then the numbers ----
+  var byEv = rows.slice().sort(function (a, b) { return b.expected_value_usd - a.expected_value_usd; });
+  var farms = byEv.filter(function (r) { return r.farm_verdict === "farm"; }).slice(0, 3);
+  var top = farms[0];
+  el("hero-finding").innerHTML =
+    '<p class="finding-kicker">Best farm on the board — at the low (P10) end of the value range</p>' +
+    '<p class="finding"><b>#' + top.rank + " " + esc(top.name) + "</b> — " + fmt(top.expected_value_usd) +
+    " expected value · " + (top.launch_odds * 100).toFixed(0) + "% launch odds · " + fmt(top.implied_value_usd) + " implied</p>" +
+    '<p class="finding-sub">Implied value from the refitted curve, odds from the shrunk cohort × category blend. ' +
+    "Verdict " + top.farm_verdict.toUpperCase() + " at P10 — the farm plan is in the detail view.</p>";
+  el("top3").innerHTML = farms.map(function (r) {
+    return '<div class="farmcard"><div class="farmcard-rank">#' + r.rank + " · EV rank #" + r.expected_value_rank + "</div>" +
+      "<b>" + esc(r.name) + "</b>" +
+      "<div>" + fmt(r.expected_value_usd) + " expected</div>" +
+      "<div>" + (r.launch_odds * 100).toFixed(0) + "% odds · " + fmt(r.implied_value_usd) + " implied</div>" +
+      "<div>TVL " + fmt(r.tvl_usd) + " · " + esc(r.category || "—") + "</div>" +
+      '<div><span class="pill ' + r.farm_verdict + '">' + r.farm_verdict + "</span></div></div>";
+  }).join("");
+  el("strip").innerHTML = [
+    [meta.protocols_count, "protocols in snapshot"],
+    [meta.ranked_count, "ranked pre-token"],
+    [meta.watchlist_covered + " / " + meta.watchlist_count, "watchlist covered"],
+    ["R² " + meta.fit.r2, "curve fit · n=" + meta.fit.n_comps],
+    ["LOCO " + meta.fit.loco_median_abs_log_err, "leave-one-category-out error"],
+    ["Brier " + meta.odds.brier_split_half, "odds, split-half held out"],
+    [meta.verdict_counts.farm + " farm", meta.verdict_counts.thin + " thin · " + meta.verdict_counts.skip + " skip"],
+  ].map(function (s) { return '<div class="stripitem"><b>' + esc(s[0]) + "</b>" + esc(s[1]) + "</div>"; }).join("");
+
   // ---- integrity strip: recompute a few implied values in the browser ----
   var checks = [];
   function check(name, ok, detail) {
@@ -42,7 +70,7 @@
   check("Rank order", rows.every(function (r, i) { return i === 0 || r.implied_value_usd <= rows[i - 1].implied_value_usd; }), "implied value never rises with rank");
   check("Farm plans complete", rows.every(function (r) { return r.farm_steps.length >= 3 && r.farm_steps.length <= 12; }), rows.length + " rows, each with 3–12 steps");
   check("Full accounting", meta.ranked_count + meta.excluded_count + meta.tokened_count === meta.protocols_count, meta.ranked_count + " ranked + " + meta.excluded_count + " excluded + " + meta.tokened_count + " already tokened = " + meta.protocols_count);
-  check("Top-3 stable under sensitivity", meta.sensitivity.implied_top3_stable, "slope ±0.05 keeps the same implied top 3; EV top 3 swaps #3 (gauntlet/usdd) under raw vs shrunk odds — reported, not hidden");
+  check("Top-3 stable under sensitivity", meta.sensitivity.implied_top3_stable, "slope ±0.05 keeps the same implied top 3; EV top 3 swaps #3 (usdd/veda) under raw vs shrunk odds — reported, not hidden");
   el("checks").innerHTML = '<div class="checkgrid">' + checks.join("") + "</div>";
   el("limits").innerHTML = "<b>Read before trusting any number here:</b> " + esc(meta.limits);
 

@@ -127,7 +127,7 @@ function main(): void {
   };
 
   const meta = {
-    title: "Token Launch Radar — 198 pre-token protocols, valued from their own snapshot",
+    title: "Token Launch Radar — every pre-token protocol valued from its own snapshot",
     as_of: asOf,
     source: snap.source,
     floor_usd: snap.floor_usd,
@@ -162,6 +162,7 @@ function main(): void {
         Object.entries(tables.categoryRates).map(([k, v]) => [k, { k: v.k, n: v.n, rate: Math.round(v.rate * 1000) / 1000 }]),
       ),
       calibration_split_half: calibration.bins,
+      brier_split_half: Math.round(calibration.brier * 1000) / 1000,
     },
     sensitivity: {
       slope_plus_005_top3: sens.slopePlus,
@@ -196,7 +197,10 @@ function main(): void {
   mkdirSync(join(outDir, "screenshots"), { recursive: true });
 
   const board = { meta, rows };
-  writeFileSync(join(outDir, "board.json"), JSON.stringify(board, null, 2) + "\n");
+  // Compact JSON, like data.js and dossier.json: board.json is a generated
+  // artifact (its content is the program's output, not hand-written code),
+  // so it is stored in the same single-line form as the other outputs.
+  writeFileSync(join(outDir, "board.json"), JSON.stringify(board) + "\n");
 
   const radar = { meta, rows, excluded, tokened: tokenedRows };
   writeFileSync(

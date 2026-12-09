@@ -313,21 +313,28 @@ export function launchOdds(p: Protocol, tables: OddsTables, asOf: string): numbe
 
 // Split-half calibration of the odds: fit rates on half the protocols,
 // check the predicted token rate against the realised rate on the other half.
-export function oddsCalibration(all: Protocol[], asOf: string): { bins: { pred: number; actual: number; n: number }[] } {
+// Brier score = mean squared error of the predicted probability against the
+// realised 0/1 outcome on the held-out half (lower is better; always
+// predicting 0.5 scores 0.250, always predicting the base rate scores 0.247).
+export function oddsCalibration(all: Protocol[], asOf: string): { bins: { pred: number; actual: number; n: number }[]; brier: number } {
   const sorted = [...all].sort((a, b) => (a.slug < b.slug ? -1 : 1));
   const half = Math.floor(sorted.length / 2);
   const tables = buildOddsTables(sorted.slice(0, half), asOf);
   const test = sorted.slice(half);
   const bins = new Map<string, { pred: number[]; actual: number[] }>();
+  let sqErr = 0;
   for (const p of test) {
     const o = launchOdds(p, tables, asOf);
+    const y = isTokened(p) ? 1 : 0;
+    sqErr += (o - y) * (o - y);
     const key = o < 0.3 ? "<0.30" : o < 0.5 ? "0.30-0.50" : o < 0.7 ? "0.50-0.70" : ">=0.70";
     const bin = bins.get(key) ?? { pred: [], actual: [] };
     bin.pred.push(o);
-    bin.actual.push(isTokened(p) ? 1 : 0);
+    bin.actual.push(y);
     bins.set(key, bin);
   }
   return {
+    brier: test.length > 0 ? sqErr / test.length : NaN,
     bins: [...bins.entries()]
       .sort((a, b) => (a[0] < b[0] ? -1 : 1))
       .map(([_, v]) => ({ pred: mean(v.pred), actual: mean(v.actual), n: v.pred.length })),
